@@ -5,7 +5,7 @@ import smtplib
 import imaplib
 import mimetypes
 
-import jinja2
+from jinja2.sandbox import SandboxedEnvironment
 
 from datetime import datetime
 
@@ -17,7 +17,7 @@ from django.conf import settings
 from django.core.mail.backends.smtp import EmailBackend
 from django.core.mail import get_connection, EmailMultiAlternatives
 
-jinja_env = jinja2.Environment()
+jinja_env = SandboxedEnvironment()
 
 
 def send_mass_html_mail(subject: str, message: str, html_message, from_email, recipient_list: list):

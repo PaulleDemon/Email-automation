@@ -1,6 +1,7 @@
 import json
 import pytz
 import jinja2
+from jinja2.sandbox import SandboxedEnvironment
 
 from django.db import models
 from django.urls import reverse
@@ -29,7 +30,7 @@ from utils.mailing import test_email_credentials, send_email_with_attachments
 from utils.decorators import login_required_for_post, login_required_rest_api
 
 
-jinja_env = jinja2.Environment()
+jinja_env = SandboxedEnvironment()
 
 
 @login_required_for_post
@@ -539,6 +540,9 @@ def send_test_mail_view(request):
 
     except jinja2.TemplateSyntaxError as e:
         return JsonResponse({'template': f'template syntax error {e}'}, status=400)
+
+    except jinja2.exceptions.SecurityError as e:
+        return JsonResponse({'template': f'template not allowed: {e}'}, status=400)
     
     try:
         send_email_with_attachments(subject, get_plain_text_from_html(body), body, variables, recipient_list=[request.user.email], attachments=files)
